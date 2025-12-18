@@ -1,0 +1,29 @@
+{
+    "compilerOptions": {
+        "target": "es2017",
+        "noImplicitAny": true,
+        "noImplicitReturns": true,
+        "declaration": true,
+        "outFile": "../built/sim.js",
+        "rootDir": "..",
+        "newLine": "LF",
+        "moduleResolution": "node",
+        "sourceMap": false,
+        "lib": [
+            "dom",
+            "dom.iterable",
+            "scripthost",
+            "es2017"
+        ]
+    },
+    "include": [
+        "dalboard.ts",
+        "visuals/board.ts",
+        "visuals/boardview.ts",
+        "visuals/buttons.ts",
+        "state/ledmatrix.ts",
+        "state/misc.ts",
+        "state/soundexpression.ts",
+        "../libs/*/sim/*.ts"
+    ]
+}

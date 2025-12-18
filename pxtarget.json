@@ -1,0 +1,913 @@
+{
+    "id": "microbit",
+    "nickname": "xirkabit",
+    "name": "makecode.xirka.id",
+    "title": "xirka:bit on Microsoft MakeCode",
+    "description": "A Blocks / JavaScript code editor for the xirka:bit powered by Microsoft MakeCode.",
+    "corepkg": "core---samd",
+    "bundleddirs": [
+        "libs/base",
+        "libs/core---samd",
+        "libs/storage",
+        "libs/music---pwm",
+        "libs/microbit-soundexpression",
+        "libs/radio---samd",
+        "libs/radio-broadcast---samd",
+        "libs/serial",
+        "libs/buttons",
+        "libs/xirkabit",
+        "libs/color",
+        "libs/neopixel",
+        "libs/bluetoothjs"
+    ],
+    "cloud": {
+        "workspace": false,
+        "packages": true,
+        "sharing": true,
+        "thumbnails": true,
+        "publishing": true,
+        "importing": true,
+        "showBadges": false,
+        "preferredPackages": [],
+        "githubPackages": true,
+        "apiRoot": "https://www.makecode.com/api/",
+        "cloudProviders": {
+            "github": {
+                "id": "github",
+                "name": "GitHub",
+                "icon": "/static/providers/github-mark.png",
+                "identity": false,
+                "order": 3
+            },
+            "microsoft": {
+                "id": "microsoft",
+                "name": "Microsoft",
+                "icon": "/static/providers/microsoft-logo.svg",
+                "identity": true,
+                "redirect": true,
+                "order": 1
+            },
+            "google": {
+                "id": "google",
+                "name": "Google",
+                "icon": "/static/providers/google-logo.svg",
+                "identity": true,
+                "redirect": true,
+                "order": 2
+            },
+            "clever": {
+                "id": "clever",
+                "name": "Clever",
+                "icon": "/static/providers/clever-logo.png",
+                "identity": true,
+                "redirect": true,
+                "order": 3
+            }
+        }
+    },
+    "compile": {
+        "isNative": false,
+        "useUF2": true,
+        "webUSB": true,
+        "hasHex": true,
+        "saveAsPNG": true,
+        "deployDrives": ".*",
+        "deployFileMarker": "INFO_UF2.TXT",
+        "driveName": "XIRKABIT",
+        "openocdScript": "source [find interface/cmsis-dap.cfg]; set CHIPNAME at91samd21g18; source [find target/at91samdXX.cfg]",
+        "openocdScriptAlt": "source [find interface/stlink-v2.cfg]; set CPUTAPID 0x0bc11477; set CHIPNAME at91samd21g18; source [find target/at91samdXX.cfg]",
+        "flashChecksumAddr": 8372,
+        "flashCodeAlign": 256,
+        "flashEnd": 262144,
+        "uf2Family": "0x68ed2b88",
+        "patches": {
+            "0.0.0 - *": [
+                {
+                    "type": "package",
+                    "map": {
+                        "core": "core---samd",
+                        "radio": "radio---samd",
+                        "microphone": "core---samd"
+                    }
+                },
+                {
+                    "type": "api",
+                    "map": {
+                        "control\\s*\\.\\s*inBackground\\s*\\(": "control.runInParallel("
+                    }
+                }
+            ]
+        }
+    },
+    "compileService": {
+        "buildEngine": "codal",
+        "codalTarget": {
+            "name": "codal-circuit-playground",
+            "url": "https://github.com/lancaster-university/codal-circuit-playground",
+            "branch": "v2.0.4",
+            "type": "git"
+        },
+        "codalBinary": "CIRCUIT_PLAYGROUND",
+        "githubCorePackage": "lancaster-university/codal",
+        "gittag": "v0.9.0",
+        "serviceId": "codal2cp",
+        "dockerImage": "pext/yotta:latest"
+    },
+    "multiVariants": [
+        "samd21",
+        "mbdal",
+        "mbcodal"
+    ],
+    "variants": {
+        "samd21": {
+            "compile": {},
+            "compileService": {}
+        },
+        "mbdal": {
+            "compile": {
+                "isNative": false,
+                "hasHex": true,
+                "deployDrives": "(MICROBIT|MBED)",
+                "driveName": "MICROBIT",
+                "hexMimeType": "application/x-microbit-hex",
+                "openocdScript": "source [find interface/cmsis-dap.cfg]; source [find target/nrf51.cfg]",
+                "flashUsableEnd": 242688,
+                "flashEnd": 242688,
+                "flashCodeAlign": 1024,
+                "floatingPoint": true,
+                "taggedInts": true,
+                "utf8": false,
+                "gc": true,
+                "imageRefTag": 9,
+                "shimRenames": {
+                    "sendBufferAsm": "light::sendWS2812Buffer"
+                },
+                "patches": {
+                    "0.0.0 - 1.0.0": [
+                        {
+                            "type": "package",
+                            "map": {
+                                "microbit": "core",
+                                "microbit-bluetooth": "bluetooth",
+                                "microbit-radio": "radio",
+                                "microbit-devices": "devices",
+                                "microbit-led": "",
+                                "microbit-music": "",
+                                "microbit-game": "",
+                                "microbit-pins": "",
+                                "microbit-serial": ""
+                            }
+                        },
+                        {
+                            "type": "missingPackage",
+                            "map": {
+                                "radio\\s*\\.": "radio",
+                                "bluetooth\\s*\\.": "bluetooth",
+                                "devices\\s*\\.": "devices"
+                            }
+                        },
+                        {
+                            "type": "api",
+                            "map": {
+                                "bluetooth\\s*\\.\\s*uartRead\\s*\\((.*?)\\)": "bluetooth.uartReadUntil($1)",
+                                "bluetooth\\s*\\.\\s*uartWrite\\s*\\((.*?)\\)": "bluetooth.uartWriteUntil($1)",
+                                "input\\s*\\.\\s*calibrate\\s*\\(": "input.calibrateCompass(",
+                                "radio\\s*\\.\\s*onDataPacketReceived\\(\\s*\\(\\{\\s*receivedNumber\\s*\\}\\)\\s*=>\\s*\\{": "radio.onReceivedNumber(function (receivedNumber) {",
+                                "radio\\s*\\.\\s*onDataPacketReceived\\(\\s*\\(\\{\\s*receivedString: name, receivedNumber: value\\s*\\}\\)\\s*=>\\s*\\{": "radio.onReceivedValue(function (name, value) {",
+                                "radio\\s*\\.\\s*onDataPacketReceived\\(\\s*\\(\\{\\s*receivedString\\s*\\}\\)\\s*=>\\s*\\{": "radio.onReceivedString(function (receivedString) {",
+                                "Math\\s*\\.\\s*random\\s*\\(": "Math.randomRange(0, "
+                            }
+                        },
+                        {
+                            "type": "blockId",
+                            "map": {
+                                "device_get_acceleration": "device_acceleration"
+                            }
+                        },
+                        {
+                            "type": "blockValue",
+                            "map": {
+                                "device_print_message.message": "text"
+                            }
+                        }
+                    ],
+                    "0.0.0 - 1.4.12": [
+                        {
+                            "type": "api",
+                            "map": {
+                                "DisplayMode\\s*\\.\\s*BackAndWhite": "DisplayMode.BlackAndWhite"
+                            }
+                        }
+                    ],
+                    "0.0.0 - 3.1.10": [
+                        {
+                            "type": "package",
+                            "map": {
+                                "pxt-microbit-v2-extension": "microphone"
+                            }
+                        }
+                    ],
+                    "0.0.0 - 3.0.18": [
+                        {
+                            "type": "missingPackage",
+                            "map": {
+                                ".*": "microphone"
+                            }
+                        }
+                    ]
+                },
+                "hidSelectors": [
+                    {
+                        "usagePage": "0xFF00",
+                        "usageId": "0x0001",
+                        "vid": "0x0d28",
+                        "pid": "0x0204"
+                    }
+                ],
+                "webUSB": true,
+                "useNewFunctions": true
+            },
+            "compileService": {
+                "buildEngine": "yotta",
+                "yottaTarget": "bbc-microbit-classic-gcc@https://github.com/lancaster-university/yotta-target-bbc-microbit-classic-gcc",
+                "yottaCorePackage": "microbit",
+                "githubCorePackage": "lancaster-university/microbit",
+                "gittag": "v2.2.0-rc6",
+                "serviceId": "microbit",
+                "dockerImage": "pext/yotta:gcc5"
+            }
+        },
+        "mbcodal": {
+            "compile": {
+                "flashCodeAlign": 4096,
+                "flashUsableEnd": 471040,
+                "flashEnd": 524288
+            },
+            "compileService": {
+                "buildEngine": "codal",
+                "codalTarget": {
+                    "name": "codal-microbit-v2",
+                    "url": "https://github.com/lancaster-university/codal-microbit-v2",
+                    "branch": "v0.3.2",
+                    "type": "git"
+                },
+                "codalBinary": "MICROBIT",
+                "githubCorePackage": "lancaster-university/microbit-v2-samples",
+                "gittag": "v0.2.13",
+                "serviceId": "mbcodal2",
+                "dockerImage": "pext/yotta:latest",
+                "yottaConfigCompatibility": true
+            }
+        }
+    },
+    "runtime": {
+        "mathBlocks": true,
+        "loopsBlocks": true,
+        "logicBlocks": true,
+        "variablesBlocks": true,
+        "textBlocks": true,
+        "listsBlocks": true,
+        "functionBlocks": true,
+        "breakBlock": true,
+        "continueBlock": true,
+        "functionsOptions": {
+            "useNewFunctions": true,
+            "extraFunctionEditorTypes": [
+                {
+                    "typeName": "game.LedSprite",
+                    "label": "LedSprite",
+                    "icon": "send",
+                    "defaultName": "sprite"
+                },
+                {
+                    "typeName": "Image",
+                    "label": "Image",
+                    "icon": "image outline",
+                    "defaultName": "image"
+                }
+            ]
+        },
+        "onStartColor": "#1E90FF",
+        "onStartNamespace": "basic",
+        "onStartWeight": 54
+    },
+    "simulator": {
+        "autoRun": true,
+        "streams": false,
+        "aspectRatio": 1.22,
+        "parts": true,
+        "partsAspectRatio": 0.69,
+        "messageSimulators": {
+            "jacdac": {
+                "url": "https://microsoft.github.io/jacdac-docs/tools/makecode-sim?webusb=0&parentOrigin=$PARENT_ORIGIN$",
+                "localHostUrl": "http://localhost:8000/tools/makecode-sim?webusb=0&parentOrigin=$PARENT_ORIGIN$",
+                "aspectRatio": 1.22,
+                "permanent": true
+            },
+            "robot": {
+                "url": "https://microsoft.github.io/microbit-robot/?parentOrigin=$PARENT_ORIGIN$",
+                "localHostUrl": "http://localhost:3000/microbit-robot/?parentOrigin=$PARENT_ORIGIN$",
+                "aspectRatio": 1.22,
+                "permanent": true
+            }
+        },
+        "testSimulatorExtensions": {},
+        "boardDefinition": {
+            "visual": {
+                "image": "/static/xirkabit.svg",
+                "useCrocClips": true,
+                "width": 372.2099914550781,
+                "height": 251.05517578125,
+                "pinDist": 15,
+                "pinBlocks": [
+                {
+                    "x": 55.38148901947967,
+                    "y": 236.05500050026848,
+                    "labels": [
+                    "P0"
+                    ]
+                },
+                {
+                    "x": 113.13082494991869,
+                    "y": 236.05500050026848,
+                    "labels": [
+                    "P1"
+                    ]
+                },
+                {
+                    "x": 178.3801008211321,
+                    "y": 236.0551252110837,
+                    "labels": [
+                    "P2"
+                    ]
+                },
+                {
+                    "x": 35.6762404841595,
+                    "y": 231.07637847673038,
+                    "labels": [
+                    "P3"
+                    ]
+                },
+                {
+                    "x": 73.00628344711147,
+                    "y": 240.18014327490658,
+                    "labels": [
+                    "P4"
+                    ]
+                },
+                {
+                    "x": 80.50619221053684,
+                    "y": 240.18014327490658,
+                    "labels": [
+                    "P5"
+                    ]
+                },
+                {
+                    "x": 88.00611136641186,
+                    "y": 240.18014327490658,
+                    "labels": [
+                    "P6"
+                    ]
+                },
+                {
+                    "x": 95.50603052228689,
+                    "y": 240.18014327490658,
+                    "labels": [
+                    "P7"
+                    ]
+                },
+                {
+                    "x": 130.75562977000018,
+                    "y": 240.18014327490658,
+                    "labels": [
+                    "P8"
+                    ]
+                },
+                {
+                    "x": 138.2555489258752,
+                    "y": 240.18014327490658,
+                    "labels": [
+                    "P9"
+                    ]
+                },
+                {
+                    "x": 145.7554784741999,
+                    "y": 240.18014327490658,
+                    "labels": [
+                    "P10"
+                    ]
+                },
+                {
+                    "x": 153.2553768451756,
+                    "y": 240.18014327490658,
+                    "labels": [
+                    "P11"
+                    ]
+                },
+                {
+                    "x": 160.75529600105062,
+                    "y": 240.18014327490658,
+                    "labels": [
+                    "P12"
+                    ]
+                },
+                {
+                    "x": 196.00488485631422,
+                    "y": 240.18014327490658,
+                    "labels": [
+                    "P13"
+                    ]
+                },
+                {
+                    "x": 203.50480401218925,
+                    "y": 240.18014327490658,
+                    "labels": [
+                    "P14"
+                    ]
+                },
+                {
+                    "x": 210.62972201404568,
+                    "y": 240.18014327490658,
+                    "labels": [
+                    "P15"
+                    ]
+                },
+                {
+                    "x": 217.75464001590214,
+                    "y": 240.18014327490658,
+                    "labels": [
+                    "P16"
+                    ]
+                },
+                {
+                    "x": 242.87936399185864,
+                    "y": 236.0551252110837,
+                    "labels": [
+                    "3V3"
+                    ]
+                },
+                {
+                    "x": 225.25455917177715,
+                    "y": 240.18014327490658,
+                    "labels": [
+                    "3V31"
+                    ]
+                },
+                {
+                    "x": 260.5041480270408,
+                    "y": 240.18014327490658,
+                    "labels": [
+                    "3V32"
+                    ]
+                },
+                {
+                    "x": 268.0040671829158,
+                    "y": 240.18014327490658,
+                    "labels": [
+                    "P19"
+                    ]
+                },
+                {
+                    "x": 275.8789874928094,
+                    "y": 240.18014327490658,
+                    "labels": [
+                    "P20"
+                    ]
+                },
+                {
+                    "x": 301.3786918378852,
+                    "y": 236.0551667813554,
+                    "labels": [
+                    "GND"
+                    ]
+                },
+                {
+                    "x": 283.75388701780366,
+                    "y": 240.18014327490658,
+                    "labels": [
+                    "GND1"
+                    ]
+                },
+                {
+                    "x": 321.0584373017066,
+                    "y": 231.0764200470021,
+                    "labels": [
+                    "GND2"
+                    ]
+                }
+                ],
+                "leds": [],
+                "touchPads": [],
+                "buttons": [
+                {
+                    "x": 54.82649063711606,
+                    "y": 119.7600036799127,
+                    "w": 18.1197971980303,
+                    "h": 18.120024174359607,
+                    "index": 0
+                },
+                {
+                    "x": 297.8237465780709,
+                    "y": 119.7600036799127,
+                    "w": 18.119776413130957,
+                    "h": 18.120024174359607,
+                    "index": 1
+                }
+                ]
+            },
+            "gpioPinBlocks": [
+                [
+                    "P0"
+                ],
+                [
+                    "P1"
+                ],
+                [
+                    "P2"
+                ],
+                [
+                    "P3"
+                ],
+                [
+                    "P4",
+                    "P5",
+                    "P6",
+                    "P7"
+                ],
+                [
+                    "P8",
+                    "P9",
+                    "P10",
+                    "P11",
+                    "P12"
+                ],
+                [
+                    "P16"
+                ]
+            ],
+            "gpioPinMap": {
+                "BTN_A": "BTN_A",
+                "BTN": "BTN_B",
+                "A": "BTN_A",
+                "BTN_B": "BTN_B",
+                "B": "BTN_B",
+                "P0": "P0",
+                "P1": "P1",
+                "P2": "P2",
+                "P3": "P3",
+                "P4": "P4",
+                "P5": "P5",
+                "P6": "P6",
+                "P7": "P7",
+                "P8": "P8",
+                "P9": "P9",
+                "P10": "P10",
+                "P11": "P11",
+                "P12": "P12",
+                "P13": "P13",
+                "P14": "P14",
+                "P15": "P15",
+                "P16": "P16",
+                "P19": "P19",
+                "P20": "P20"
+            },
+            "spiPins": {
+                "MOSI": "P15",
+                "MISO": "P14",
+                "SCK": "P13"
+            },
+            "i2cPins": {
+                "SDA": "P20",
+                "SCL": "P19"
+            },
+            "analogInPins": [
+                "P0",
+                "P1",
+                "P2",
+                "P3"
+            ],
+            "groundPins": [
+                "GND",
+                "GND1",
+                "GND2"
+            ],
+            "threeVoltPins": [
+                "3V3",
+                "3V31",
+                "3V32"
+            ],
+            "attachPowerOnRight": true,
+            "onboardComponents": [
+                "accelerometer",
+                "buttonpair",
+                "ledmatrix",
+                "speaker",
+                "bluetooth",
+                "thermometer",
+                "compass",
+
+                "builtinspeaker",
+                "microphone",
+                "logotouch",
+                "flashlog",
+
+                "v2"
+            ],
+            "pinStyles": {
+                "P0": "croc",
+                "P1": "croc",
+                "P2": "croc",
+                "GND": "croc",
+                "3V3": "croc"
+            },
+            "marginWhenBreadboarding": [
+                0,
+                0,
+                80,
+                0
+            ]
+        }
+    },
+    "serial": {
+        "nameFilter": "^(mbed Serial Port|DAPLink CMSIS-DAP)",
+        "log": true,
+        "useEditor": true,
+        "editorTheme": {
+            "graphBackground": "#d9d9d9",
+            "lineColors": [
+                "#6633cc",
+                "#2C7485",
+                "#3454D1",
+                "#EF767A",
+                "#F46197",
+                "#107C10"
+            ]
+        },
+        "vendorId": "0x0d28",
+        "productId": "0x0204",
+        "rawHID": true
+    },
+    "appTheme": {
+        "accentColor": "#5C005C",
+        "logoUrl": "https://xirka.id/",
+        "logo": "./static/logo.xirkabit.png",
+        "docsLogo": "./static/logo.square.white.svg",
+        "portraitLogo": "./static/logo.square.white.svg",
+        "footerLogo": "./static/logo.portrait.black.svg",
+        "cardLogo": "./static/icons/apple-touch-icon.png",
+        "appLogo": "./static/icons/apple-touch-icon.png",
+        "organization": "PT. Xirka Dama Persada",
+        "organizationUrl": "https://makecode.xirka.id/",
+        "organizationLogo": "./static/xirka-icon-green.png",
+        "organizationWideLogo": "./static/Xirka-logo_rgb.png",
+        "homeScreenHero": {
+            "imageUrl": "/static/herogallery/hero-banner.png",
+            "name": "Flashing Heart",
+            "url": "/projects/flashing-heart",
+            "description": "New? Start here!",
+            "cardType": "tutorial"
+        },
+        "homeScreenHeroGallery": "/hero-banner",
+        "homeUrl": "https://makecode.xirka.id/",
+        "embedUrl": "https://makecode.xirka.id/",
+        "shareUrl": "https://makecode.xirka.id/",
+        "privacyUrl": "https://makecode.com/privacy",
+        "termsOfUseUrl": "https://makecode.com/termsofuse",
+        "githubUrl": "https://github.com/xirka-dev/pxt-xirkabit",
+        "boardName": "xirka:bit",
+        "boardNickname": "xirka:bit",
+        "driveDisplayName": "XIRKABIT",
+        "appStoreID": "1092687276",
+        "mobileSafariDownloadProtocol": "microbithex://?data",
+        "crowdinProject": "makecode",
+        "extendEditor": true,
+        "extendFieldEditors": true,
+        "enableTrace": true,
+        "ignoreDocsErrors": false,
+        "errorList": true,
+        "workspaceSearch": true,
+        "allowPackageExtensions": true,
+        "addNewTypeScriptFile": true,
+        "enabledFeatures": {
+            "blocksErrorList": {},
+            "aiErrorHelp": {
+                "includeRegions": ["CA"]
+            }
+        },
+        "experiments": [
+            "accessibleBlocks",
+            "debugExtensionCode",
+            "bluetoothUartConsole",
+            "bluetoothPartialFlashing",
+            "identity",
+            "forceEnableAiErrorHelp"
+        ],
+        "supportedExperiences": [
+            "code-eval"
+        ],
+        "bluetoothUartFilters": [
+            {
+                "namePrefix": "Xirka xirka:bit"
+            }
+        ],
+        "docMenu": [
+            {
+                "name": "Support",
+                "path": "https://support.microbit.org/"
+            },
+            {
+                "name": "Reference",
+                "path": "/reference"
+            },
+            {
+                "name": "Hardware",
+                "path": "/device"
+            },
+            {
+                "name": "Buy",
+                "path": "https://microbit.org/buy/"
+            }
+        ],
+        "hasReferenceDocs": true,
+        "usbDocs": "/device/usb",
+        "hideHomeDetailsVideo": true,
+        "invertedMenu": true,
+        "coloredToolbox": true,
+        "monacoToolbox": true,
+        "hasAudio": true,
+        "socialOptions": {
+            "orgTwitterHandle": "MSMakeCode",
+            "hashtags": "MakeCode",
+            "discourse": "https://forum.makecode.com/",
+            "discourseCategory": "micro:bit"
+        },
+        "blocklyOptions": {
+            "grid": {
+                "spacing": 45,
+                "length": 7,
+                "colour": "rgba(189, 195, 199, 0.30)",
+                "snap": false
+            }
+        },
+        "blockColors": {
+            "logic": "#00A4A6",
+            "loops": "#00AA00",
+            "math": "#9400D3",
+            "variables": "#DC143C",
+            "text": "#B8860B",
+            "advanced": "#00272B",
+            "functions": "#3455DB",
+            "arrays": "#E65722"
+        },
+        "defaultColorTheme": "microbit-light",
+        "highContrastColorTheme": "pxt-high-contrast",
+        "blocksCollapsing": true,
+        "highContrast": true,
+        "greenScreen": true,
+        "print": true,
+        "selectLanguage": true,
+        "availableLocales": [
+            "en",
+            "ar",
+            "bg",
+            "ca",
+            "cs",
+            "cy",
+            "da",
+            "de",
+            "el",
+            "es-ES",
+            "fi",
+            "fr",
+            "gn",
+            "he",
+            "hu",
+            "is",
+            "it",
+            "ja",
+            "ko",
+            "nl",
+            "nb",
+            "nn-NO",
+            "pl",
+            "pt-BR",
+            "pt-PT",
+            "ru",
+            "si-LK",
+            "sk",
+            "sr",
+            "sv-SE",
+            "tr",
+            "uk",
+            "vi",
+            "zh-CN",
+            "zh-TW"
+        ],
+        "monacoColors": {
+            "editor.background": "#ecf0f1"
+        },
+        "monacoFieldEditors": [
+            "soundeffect-editor",
+            "image-editor"
+        ],
+        "browserDbPrefixes": {
+            "1": "v1",
+            "2": "v2",
+            "3": "v3",
+            "4": "v4",
+            "5": "v5",
+            "6": "v6",
+            "7": "v7",
+            "8": "v8"
+        },
+        "editorVersionPaths": {
+            "0": "v0"
+        },
+        "showProjectSettings": true,
+        "scriptManager": true,
+        "debugger": true,
+        "simGifTransparent": "rgba(0,0,0,0)",
+        "simGifMaxFrames": 44,
+        "simScreenshot": true,
+        "simScreenshotMaxUriLength": 300000,
+        "simGif": true,
+        "simGifWidth": 240,
+        "qrCode": true,
+        "importExtensionFiles": true,
+        "nameProjectFirst": true,
+        "githubEditor": true,
+        "chooseLanguageRestrictionOnNewProject": true,
+        "openProjectNewTab": true,
+        "python": true,
+        "appFlashingTroubleshoot": "/device/windows-app/troubleshoot",
+        "immersiveReader": true,
+        "tutorialCodeValidation": true,
+        "downloadDialogTheme": {
+            "webUSBDeviceNames": ["BBC micro:bit CMSIS-DAP", "DAPLink CMSIS-DAP"],
+            "minimumFirmwareVersion": "0249",
+            "deviceIcon": "xicon microbit",
+            "deviceSuccessIcon": "xicon microbit-check",
+
+            "downloadMenuHelpURL" : "/device/usb",
+            "downloadHelpURL" : "/device/usb",
+            "troubleshootWebUSBHelpURL": "/device/usb/webusb/troubleshoot",
+            "incompatibleHardwareHelpURL": "/device/v2",
+
+            "dragFileImage": "/static/download/transfer.png",
+            "connectDeviceImage": "/static/download/connect-microbit.gif",
+            "disconnectDeviceImage": "/static/download/full-reset.gif",
+            "selectDeviceImage": "/static/download/selecting-microbit.gif",
+            "connectionSuccessImage": "/static/download/successfully-paired.png",
+            "incompatibleHardwareImage": "/static/download/incompatible.png",
+            "usbDeviceForgottenImage": "/static/download/device-forgotten.gif",
+            "browserUnpairImage": "/static/download/browser-unpair-image.gif"
+        },
+        "winAppDeprImage": "/static/winapp.PNG",
+        "showWinAppDeprBanner": false,
+        "tours": {
+            "editor": "/tours/editor-tour"
+        },
+        "tutorialSimSidebarLayout": true,
+        "preferWebUSBDownload": true,
+        "hideReplaceMyCode": true,
+        "matchWebUSBDeviceInSim": true,
+        "condenseProfile": true,
+        "cloudProfileIcon": "/static/profile/microbit-cloud.png",
+        "timeMachine": true,
+        "timeMachineDiffInterval": 600000,
+        "timeMachineSnapshotInterval": 1800000
+    },
+    "queryVariants": {
+        "hidemenu": {
+            "appTheme": {
+                "hideMenuBar": true
+            }
+        },
+        "hidelanguage": {
+            "appTheme": {
+                "selectLanguage": false
+            }
+        },
+        "androidapp": {
+            "compile": {
+                "webUSB": false
+            },
+            "appTheme": {
+                "disableBlobObjectDownload": true
+            }
+        },
+        "skillsMap=1": {
+            "appTheme": {
+                "hideReplaceMyCode": false
+            }
+        },
+        "teachertool=1": {
+            "appTheme": {
+                "hideMenuBar": true,
+                "workspaceSearch": true,
+                "noReloadOnUpdate": true
+            }
+        }
+    },
+    "uploadDocs": true
+}

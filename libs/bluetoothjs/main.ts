@@ -17,23 +17,20 @@ namespace xirkabt {
      * Start the XirkaBit Bluetooth service (Power ON and Connect).
      */
     //% block="start xirka bluetooth"
+/**
+     * Start the XirkaBit Bluetooth service (Power ON and Connect).
+     */
+    //% block="start xirka bluetooth"
     export function startXirkaBluetooth(): void {
         // 1. Wake up the Bluetooth Module via ATTiny
-        // device().writeString("{\"CMD\":\"BTPWRC\",\"DATA\":\"1\"}");
-        serial.sendCommand("BTPWRC", "0", false);
+        // We use the GLOBAL serial object because that talks to the ATTiny/USB
+        serial.writeString('{"CMD":"BTPWRC","DATA":"1"}');
         basic.pause(100); 
-        // device().writeString("{\"CMD\":\"BTRST\",\"DATA\":\"1\"}");
-        serial.sendCommand("BTRST", "1", false);
+        serial.writeString('{"CMD":"BTRST","DATA":"1"}');
         basic.pause(500);
 
-        // 2. Redirect Serial to Pins 37 (TX) and 38 (RX)
-        // IDs: 54 and 55. Using "as any" to bypass core config checks.
-        // (device() as any).redirect(
-        //     54 as any, 
-        //     55 as any, 
-        //     BaudRate.BaudRate4800
-
-        // );
+        // 2. Configure the Bluetooth Data Connection
+        // Now we safely initialize the pins B22/B23 for the first time
         device().serialDevice.setBaudRate(BaudRate.BaudRate4800);
         basic.pause(100);
     }
@@ -43,8 +40,9 @@ namespace xirkabt {
      */
     //% block="xirka send string %msg"
     export function xirkaSendString(msg: string): void {
-        device().writeString(msg);
-    }
+        // Use device() which talks to pins B22/B23
+        device().writeString(msg + "\r\n");
+    }  
 
     // /**
     //  * Run code when data is received from the phone.

@@ -19,12 +19,9 @@ namespace xirkabt {
      */
     //% block="Bluetooth UART Service"
     export function startXirkaBluetooth(): void {
-        serial.writeString('{"CMD":"BTPWRC","DATA":"1"}');
-        basic.pause(100); 
-        serial.writeString('{"CMD":"BTRST","DATA":"1"}');
-        basic.pause(500);
+        serial.writeString('{"CMD":"BTRST","DATA":"1"}');         
+        serial.writeString('{"CMD":"BTPWRC","DATA":"0"}');
         device().serialDevice.setBaudRate(BaudRate.BaudRate4800);
-        basic.pause(100);
     }
 
     /**
@@ -52,8 +49,9 @@ namespace xirkabt {
      */
     //% block="bluetooth uart write number %num"
     export function uartWriteNumber(num: number): void {
-        // Send the number as text
+        control.runInParallel(function() {
         device().writeString("" + num + "\r\n");
+        })
     }
 
     /**
@@ -62,8 +60,9 @@ namespace xirkabt {
     //% block="bluetooth uart write value %name = %value"
     //% weight=50
     export function uartWriteValue(name: string, value: number): void {
-        // Format: "name:value" with a new line
+        control.runInParallel(function() {
         device().writeString(name + ":" + value + "\r\n");
+        })
     }
 
     // /**
